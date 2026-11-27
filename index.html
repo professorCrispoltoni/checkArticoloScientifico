@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Il mio articolo in Word</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1c2333;--mut:#667;--pri:#1f3864;--ok:#1b8a4b;--mid:#c98a00;--ko:#c0392b;--line:#e3e6ef;--acc:#e8590c}
+@media(prefers-color-scheme:dark){:root{--bg:#12161f;--card:#1b2130;--ink:#e8ecf5;--mut:#9aa4bb;--pri:#8fb0ff;--ok:#4cc27f;--mid:#e0a92b;--ko:#ff7a6b;--line:#2b3347;--acc:#ff8a4c}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:980px;margin:0 auto;padding:18px 14px 50px}h1{font-size:23px;margin:0 0 10px;color:var(--pri)}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:14px}.tab{padding:9px 16px;border:0;background:none;color:var(--mut);font:inherit;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}.tab.on{color:var(--pri);border-color:var(--pri);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+details.card>summary{cursor:pointer;font-weight:600;color:var(--mut);font-size:14px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 16px;margin-top:10px;font-size:14px}.opts label{display:flex;gap:7px;align-items:center}.opts input[type=number]{width:52px;padding:3px 5px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.wrap{display:grid;grid-template-columns:minmax(0,430px) 1fr;gap:20px;align-items:start}@media(max-width:760px){.wrap{grid-template-columns:1fr}}
+/* pagina di esempio */
+.paper{position:relative;background:#fff;color:#222;border:1px solid #cfd5e3;box-shadow:0 4px 18px rgba(0,0,0,.12);padding:0 0 8px;font-family:Georgia,'Times New Roman',serif;font-size:10px;line-height:1.35}
+.ph{display:flex;align-items:center;gap:6px;border-bottom:1px solid #bbb;padding:6px 12px;font:600 10px system-ui;color:#555;position:relative}.logo{width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,#1f3864,#4b8bd6)}
+.cover{text-align:center;padding:12px 14px 6px;position:relative}.cover h2{margin:0;font-size:19px}.cover i{display:block;font-size:12px;margin:2px 0}.cover small{font:10px system-ui;color:#666}
+.brk{margin:2px 10px;border-top:1px dashed #e8590c;position:relative}.brk span{position:absolute;right:0;top:-8px;font:9px system-ui;color:#e8590c;background:#fff;padding:0 3px}
+.cols{column-count:2;column-gap:14px;text-align:justify;padding:6px 14px;position:relative}.cols h4{margin:5px 0 1px;font-size:10.5px;position:relative;break-after:avoid}
+.fig{break-inside:avoid;margin:4px 0;position:relative}.fig svg{width:100%;display:block;border:1px solid #ccd}.fig em{display:block;font-size:9.5px;color:#444;text-align:center;margin-top:2px}
+.lnk{color:#0b57d0;text-decoration:underline;position:relative}.eq{text-align:center;margin:6px 0;font-style:italic;font-size:13px;position:relative;break-inside:avoid}
+.src{padding:4px 14px;position:relative}.src h4{margin:2px 0;font-size:11.5px}.src ul{margin:2px 0;padding-left:16px;font-size:10.5px}.src a{color:#0b57d0}
+.pf{display:flex;justify-content:space-between;border-top:1px solid #bbb;margin:6px 12px 0;padding-top:3px;font:10px system-ui;color:#555;position:relative}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:12px;line-height:1.1;margin-left:3px}.fr span:first-child{border-bottom:1px solid #222;padding:0 4px}.sl{margin:2px 0;padding-left:15px;font-size:10px;text-align:left}.sl a{color:#0b57d0;text-decoration:underline}.b{display:inline-block;width:18px;height:18px;border-radius:50%;background:var(--acc);color:#fff;font:700 11px/18px system-ui;text-align:center;margin:0 3px;vertical-align:middle;font-style:normal;text-indent:0}
+.legend{list-style:none;margin:0;padding:0}.legend li{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.legend li:first-child{border:0}
+.legend .n{width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;font:700 12px/22px system-ui;text-align:center}.legend b{display:block}.legend span{font-size:13.5px;color:var(--mut)}
+/* controllo */
+#drop{border:2px dashed var(--pri);border-radius:14px;padding:26px 14px;text-align:center;cursor:pointer;background:var(--card);margin-bottom:14px}#drop.over{background:color-mix(in srgb,var(--pri) 12%,var(--card))}#drop b{color:var(--pri)}
+.hero{text-align:center}.stars{font-size:32px;letter-spacing:3px}.big{font-size:52px;font-weight:800;color:var(--pri);line-height:1.1}.big small{font-size:20px;color:var(--mut);font-weight:600}.msg{font-size:19px;font-weight:700;margin:2px 0}
+.row{display:grid;grid-template-columns:30px 1fr;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.row:first-child{border:0}.ic{font-size:20px;font-weight:800}.ok{color:var(--ok)}.mid{color:var(--mid)}.ko{color:var(--ko)}
+.row b{display:block}.row .t{font-size:14px;color:var(--mut)}.row .how{font-size:14px;margin-top:3px;background:color-mix(in srgb,var(--mid) 12%,var(--card));padding:5px 9px;border-radius:8px}
+.note{font-size:13px;color:var(--mut)}.err{color:var(--ko);font-weight:700}button.cta{background:var(--pri);color:var(--card);border:0;border-radius:9px;padding:9px 14px;font:inherit;cursor:pointer}
+</style></head><body><main>
+<h1>📝 Il mio articolo in Word</h1>
+<div class="tabs"><button class="tab on" data-t="g">🎯 Com'è l'articolo</button><button class="tab" data-t="c">🚀 Controlla il mio lavoro</button></div>
+<details class="card"><summary>⚙️ Richieste del prof per l'articolo (puoi modificarle)</summary><div class="opts">
+<label>Figure con didascalia (min.) <input id="o_minImages" type="number" min="1" max="20"></label>
+<label>Pagine (min.) <input id="o_minPages" type="number" min="1" max="30"></label>
+<label>Fonti (min.) <input id="o_minSources" type="number" min="1" max="20"></label>
+<label><input id="o_justify" type="checkbox"> Testo giustificato</label>
+<label><input id="o_twoCols" type="checkbox"> Due colonne</label>
+<label><input id="o_headfoot" type="checkbox"> Intestazione e piè di pagina</label>
+<label><input id="o_sources" type="checkbox"> Fonti</label>
+<label><input id="o_formulas" type="checkbox"> Formule (con Equation Editor)</label>
+</div></details>
+<section id="pg"></section>
+<section id="pc" hidden>
+<div id="drop"><div style="font-size:32px">📄</div><div><b>Trascina qui il tuo file Word (.docx)</b><br>oppure clicca per sceglierlo</div><input id="f" type="file" accept=".docx" hidden>
+<div class="note" style="margin-top:6px">🔒 Il file resta sul tuo computer: non viene inviato a nessuno.</div></div>
+<div id="msg"></div><div id="out"></div>
+</section>
+</main>
+<script>
+// Analizzatore .docx (versione compatta). files: {percorso: xml}; parse: stringa->DOM; opts: requisiti.
+const DEF2={minImages:3,minPages:2,minSources:3,justify:true,twoCols:true,headfoot:true,sources:true,formulas:false};
+function analyzeDocx2(files,parse,opts){
+  const o=Object.assign({},DEF2,opts||{});
+  const K=(el,tag)=>Array.from(el.childNodes).filter(n=>n.nodeName===tag);
+  const F1=(el,tag)=>el?K(el,tag)[0]:undefined;
+  const A=(el,a)=>el?el.getAttribute('w:'+a):null;
+  const on=el=>{if(!el)return null;const v=A(el,'val');return !(v==='0'||v==='false'||v==='off');};
+  const doc=parse(files['word/document.xml']); const body=doc.getElementsByTagName('w:body')[0];
+  const st=files['word/styles.xml']?parse(files['word/styles.xml']):null;
+  const num=files['word/numbering.xml']?parse(files['word/numbering.xml']):null;
+  const styles={};let dd={};
+  if(st){const d=st.getElementsByTagName('w:docDefaults')[0]; if(d)dd={rPr:F1(F1(d,'w:rPrDefault'),'w:rPr'),pPr:F1(F1(d,'w:pPrDefault'),'w:pPr')};
+    for(const s of Array.from(st.getElementsByTagName('w:style'))){const id=A(s,'styleId');styles[id]={id,name:(A(F1(s,'w:name'),'val')||'').toLowerCase(),based:A(F1(s,'w:basedOn'),'val'),pPr:F1(s,'w:pPr'),rPr:F1(s,'w:rPr')};}}
+  const chain=id=>{const out=[];let n=0;while(id&&styles[id]&&n++<12){out.push(styles[id]);id=styles[id].based;}return out;};
+  const pget=(pPr,id,fn)=>{let v=pPr?fn(pPr):undefined;if(v!=null)return v;for(const s of chain(id)){v=s.pPr?fn(s.pPr):undefined;if(v!=null)return v;}v=dd.pPr?fn(dd.pPr):undefined;return v;};
+  const rget=(rPr,rs,ps,fn)=>{let v=rPr?fn(rPr):undefined;if(v!=null)return v;for(const s of [...chain(rs),...chain(ps)]){v=s.rPr?fn(s.rPr):undefined;if(v!=null)return v;}v=dd.rPr?fn(dd.rPr):undefined;return v;};
+  const fFont=r=>{const f=F1(r,'w:rFonts');if(!f)return undefined;return A(f,'ascii')||A(f,'hAnsi')||(A(f,'asciiTheme')?'tema:'+A(f,'asciiTheme'):undefined);};
+  const fSz=r=>{const s=F1(r,'w:sz');return s?+A(s,'val'):undefined;};
+  const fB=r=>{const b=F1(r,'w:b');return b?on(b):undefined;};
+  const fU=r=>{const u=F1(r,'w:u');return u?(A(u,'val')!=='none'):undefined;};
+  const absFmt={},numAbs={};
+  if(num){for(const a of Array.from(num.getElementsByTagName('w:abstractNum'))){const id=A(a,'abstractNumId');absFmt[id]={};for(const l of K(a,'w:lvl'))absFmt[id][A(l,'ilvl')]=A(F1(l,'w:numFmt'),'val');}
+    for(const n of Array.from(num.getElementsByTagName('w:num')))numAbs[A(n,'numId')]=A(F1(n,'w:abstractNumId'),'val');}
+  const isNum=np=>{if(!np)return false;const id=A(F1(np,'w:numId'),'val');return !!id&&id!=='0';};
+  const isBullet=np=>{if(!isNum(np))return false;const id=A(F1(np,'w:numId'),'val');const il=A(F1(np,'w:ilvl'),'val')||'0';return (absFmt[numAbs[id]]||{})[il]==='bullet';};
+  const P=[];
+  for(const p of Array.from(body.getElementsByTagName('w:p'))){
+    const pPr=F1(p,'w:pPr');const sid=A(F1(pPr,'w:pStyle'),'val')||(styles['Normal']?'Normal':null);const sname=(styles[sid]&&styles[sid].name)||'';
+    const text=Array.from(p.getElementsByTagName('w:t')).map(t=>t.textContent).join('');
+    const instrs=[...Array.from(p.getElementsByTagName('w:instrText')).map(t=>t.textContent),...Array.from(p.getElementsByTagName('w:fldSimple')).map(f=>A(f,'instr')||'')];
+    const runs=Array.from(p.getElementsByTagName('w:r')).filter(r=>r.getElementsByTagName('w:t').length).map(r=>{const rPr=F1(r,'w:rPr');const rs=A(F1(rPr,'w:rStyle'),'val');const t=Array.from(r.getElementsByTagName('w:t')).map(x=>x.textContent).join('');
+      let inLink=false;for(let n=r.parentNode;n&&n!==p;n=n.parentNode)if(n.nodeName==='w:hyperlink')inLink=true;
+      return {t,font:rget(rPr,rs,sid,fFont)||'predefinito',sz:rget(rPr,rs,sid,fSz)||22,b:!!rget(rPr,rs,sid,fB),u:!!rget(rPr,rs,sid,fU),inLink,rs:(rs||'').toLowerCase()};});
+    const numPr=pget(pPr,sid,x=>F1(x,'w:numPr'));
+    const jc=pget(pPr,sid,x=>{const j=F1(x,'w:jc');return j?A(j,'val'):undefined;})||'left';
+    const outline=pget(pPr,sid,x=>{const s=F1(x,'w:outlineLvl');return s?A(s,'val'):undefined;});
+    const words=text.trim()?text.trim().split(/\s+/).length:0;
+    const anchors=Array.from(p.getElementsByTagName('w:hyperlink')).map(h=>h.getAttribute('w:anchor')).filter(Boolean);
+    const bms=Array.from(p.getElementsByTagName('w:bookmarkStart')).map(b=>A(b,'name'));
+    P.push({p,pPr,sid,sname,text,instrs,runs,numPr,jc,words,anchors,bms,
+      isHead:/^(heading|titolo)\s*\d/.test(sname)||(outline!=null),
+      hasSeq:instrs.some(i=>/^\s*SEQ\s+(?!Tabella|Tabelle|Table)/i.test(i)),
+      hasTabSeq:instrs.some(i=>/^\s*SEQ\s+(Tabella|Tabelle|Table)/i.test(i)),
+      isCapStyle:/caption|didascalia/.test(sname)});
+  }
+  const totWords=P.reduce((a,x)=>a+x.words,0);
+  const nImg=body.getElementsByTagName('w:drawing').length+body.getElementsByTagName('w:pict').length;
+  const anchorTargets=new Set(P.flatMap(x=>x.anchors));
+  const capRe=/^\s*(Figura|Fig\.|Immagine)\s*\d*/i;
+  const caps=P.filter(x=>!x.hasTabSeq&&x.words<=45&&x.words>0&&(x.hasSeq||(x.isCapStyle&&capRe.test(x.text))||(capRe.test(x.text)&&/\d/.test(x.text.slice(0,12)))));
+  const capAuto=caps.filter(c=>c.hasSeq||c.bms.some(b=>anchorTargets.has(b))||(c.isCapStyle&&c.instrs.length)).length;
+  const R=[];const add=(id,w,score,info)=>R.push({id,w,score:score===null?null:Math.max(0,Math.min(1,score)),info});
+  const body_=P.filter(x=>!caps.includes(x)&&!x.isHead&&x.words>=12&&!isNum(x.numPr));
+  const bodyWords=body_.reduce((a,x)=>a+x.words,0)||1;
+  // 1 giustificato
+  const js=body_.filter(x=>x.jc==='both'||x.jc==='distribute').reduce((a,x)=>a+x.words,0)/bodyWords;
+  add('just',1.5,js/0.85,`${Math.round(js*100)}% del testo è giustificato`);
+  // 2 colonne
+  const sects=[];for(const p of P){const sp=p.pPr?F1(p.pPr,'w:sectPr'):null;if(sp)sects.push(sp);}const fin=F1(body,'w:sectPr');if(fin)sects.push(fin);
+  const sinfo=sects.map(s=>({type:A(F1(s,'w:type'),'val')||'nextPage',cols:+(A(F1(s,'w:cols'),'num')||1)}));
+  const n2=sinfo.filter(s=>s.cols>=2).length,nC=sinfo.filter(s=>s.type==='continuous').length;
+  add('cols',1.5,(n2?.6:0)+(nC?.4:0),n2?(nC?'due colonne con interruzione continua':'due colonne, ma manca l\'interruzione di sezione continua'):'nessuna sezione a due colonne');
+  // 3 figure con didascalia
+  const need=Math.max(1,o.minImages);
+  const figScore=Math.min(1,caps.length/need)*(nImg>=need?1:.6)*(caps.length&&capAuto>=caps.length/2?1:.8);
+  add('figs',1.5,figScore,`${caps.length} didascalie, ${nImg} immagini (ne servono ${need})${caps.length&&capAuto<caps.length/2?'; il numero è scritto a mano':''}`);
+  // 4 rimandi cliccabili
+  const refFields=P.reduce((a,x)=>a+x.instrs.filter(i=>/^\s*(REF|PAGEREF)\s+\S+/i.test(i)||/HYPERLINK\s+\\l/i.test(i)).length,0);
+  const linkPairs=P.reduce((a,x)=>a+new Set(x.anchors).size,0);
+  const nRef=refFields+linkPairs;
+  const manual=P.filter(x=>!caps.includes(x)).reduce((a,x)=>a+(x.text.match(/(?:Figura|Fig\.)\s*\d+/gi)||[]).length,0);
+  const refNeed=Math.max(1,Math.min(need,caps.length||need));
+  add('refs',1.5,nRef?nRef/refNeed:(manual?.3:0),nRef?`${nRef} rimandi cliccabili alle figure`:(manual?`citi le figure (${manual} volte) ma scrivendo il numero a mano`:'nessun rimando alle figure nel testo'));
+  // 5 aspetto uniforme
+  const runsBody=body_.flatMap(x=>x.runs.map(r=>({font:r.font,w:r.t.length})));
+  const m={};let tw=0;for(const r of runsBody){m[r.font]=(m[r.font]||0)+r.w;tw+=r.w;}const fshare=tw?Math.max(0,...Object.values(m))/tw:0;
+  const nonEmpty=P.filter(x=>x.text.trim());
+  const heads=P.filter(x=>x.isHead&&x.words>0);
+  const pseudo=nonEmpty.slice(3).filter(x=>!x.isHead&&!caps.includes(x)&&x.words<=9&&x.runs.length&&x.runs.every(r=>r.b)&&!isNum(x.numPr)&&!/^(fonti|bibliografia|sitografia)/i.test(x.text.trim()));
+  const headScore=heads.length>=2?1:(pseudo.length>=2?.9:.5);
+  const boldAbuse=body_.filter(x=>x.runs.filter(r=>r.t.trim()).every(r=>r.b)&&x.runs.length).length;
+  const und=P.reduce((a,x)=>a+x.runs.filter(r=>r.u&&!r.inLink&&!/hyperlink|collegamento/.test(r.rs)).length,0);
+  const dbl=P.reduce((a,x)=>a+((x.text.match(/\S {2,}\S/g)||[]).length),0);
+  const manBul=P.filter(x=>!isNum(x.numPr)&&/^\s*[-•·*–]\s/.test(x.text)&&x.words>3).length;
+  const clean=1-Math.min(.6,boldAbuse*.15+und*.1+dbl*.02+manBul*.08);
+  const asp=.6*Math.min(1,fshare/.9)+.25*headScore+.15*clean;
+  add('look',1.5,asp,fshare<.85?'carattere non uniforme nel testo':(heads.length>=2||pseudo.length>=2?'carattere e titoletti uniformi':'mancano titoletti ben riconoscibili'));
+  // 6 fonti
+  const fi=P.findIndex(x=>x.words<=6&&/^(fonti|bibliografia|sitografia|riferimenti|referenze)\b/i.test(x.text.trim()));
+  const after=fi>=0?P.slice(fi+1):[];
+  const lk=after.reduce((a,x)=>a+x.p.getElementsByTagName('w:hyperlink').length+x.instrs.filter(i=>/HYPERLINK/i.test(i)).length,0);
+  const bl=after.filter(x=>x.words>0&&isBullet(x.numPr)).length;
+  const sNeed=Math.max(1,o.minSources);
+  add('src',1.0,fi<0?0:.3+.3*Math.min(1,bl/sNeed)+.4*Math.min(1,lk/sNeed),fi<0?'non trovo la parte "Fonti"':`${bl} voci in elenco puntato, ${lk} link`);
+  // 7 intestazione e piè
+  const hdrs=Object.keys(files).filter(k=>/^word\/header\d*\.xml$/.test(k)).map(k=>files[k]);
+  const ftrs=Object.keys(files).filter(k=>/^word\/footer\d*\.xml$/.test(k)).map(k=>files[k]);
+  const txt=x=>(x.match(/<w:t(?:\s[^>]*)?>[^<]*/g)||[]).map(s=>s.replace(/<w:t[^>]*>/,'')).join('').trim();
+  const hOk=hdrs.some(h=>txt(h).length>2||/<w:drawing|<w:pict/.test(h)), fOk=ftrs.some(f=>txt(f).length>2||/PAGE/.test(f));
+  add('hf',.5,(hOk||fOk)?1:0,`${hOk?'intestazione presente':'manca l\'intestazione'}, ${fOk?'piè di pagina presente':'manca il piè di pagina'}`);
+  // 8 lunghezza
+  let pages=null;if(files['docProps/app.xml']){const mm=files['docProps/app.xml'].match(/<Pages>(\d+)<\/Pages>/);if(mm)pages=+mm[1];}
+  const pg=Math.max(pages||1,Math.round(totWords/450+nImg*.25),1);
+  add('len',.5,Math.min(1,pg/Math.max(1,o.minPages)),`${pg} pagine (minimo ${o.minPages})`);
+  // 9 formule
+  const mathEls=Array.from(body.getElementsByTagName('m:oMath'));
+  const nMath=mathEls.length;
+  const bad=mathEls.filter(e=>{const t=Array.from(e.getElementsByTagName('m:t')).map(x=>x.textContent).join('');const struct=e.getElementsByTagName('m:sSup').length+e.getElementsByTagName('m:sSub').length+e.getElementsByTagName('m:f').length+e.getElementsByTagName('m:rad').length+e.getElementsByTagName('m:nary').length+e.getElementsByTagName('m:sSubSup').length;return /[\^_]|sqrt|\d\/\d/.test(t)&&!struct;}).length;
+  const fRe=[/(?:^|[\s(])[A-Za-z]{1,3}\s*=\s*[-A-Za-z0-9(√]/,/\d\s*[+\-×·*\/÷]\s*\d+\s*=/,/[√∑∫±∞≤≥≈≠]/,/[A-Za-z0-9)]\s*\^\s*[-\d(A-Za-z]/,/\d\s*[x×]\s*10\s*\^?\s*-?\d/];
+  const plainF=P.filter(x=>!x.p.getElementsByTagName('m:oMath').length&&!x.isHead&&fRe.some(r=>r.test(x.text))).length;
+  if(nMath+plainF>0||o.formulas){
+    const sc=nMath===0?0:(nMath-bad)/(nMath+plainF);
+    add('math',1.0,sc,nMath?`${nMath} formule con Equation Editor${bad?`, ${bad} scritte male dentro l'editor`:''}${plainF?`, ${plainF} scritte come testo`:''}`:(plainF?`${plainF} formule scritte come testo`:'non vedo formule'));
+  } else add('math',0,null,'');
+  // disattiva
+  const off={just:!o.justify,cols:!o.twoCols,hf:!o.headfoot,src:!o.sources};
+  for(const r of R){if(off[r.id]){r.w=0;r.off=true;}if(r.score===null){r.na=true;r.w=0;r.score=1;}}
+  const mx0=R.reduce((a,r)=>a+r.w,0)||1,k=10/mx0;for(const r of R)r.w*=k;
+  const tot=R.reduce((a,r)=>a+r.w*r.score,0);
+  return {R,tot,stats:{words:totWords,pages:pg,images:nImg,captions:caps.length,refs:nRef}};
+}
+//if(typeof module!=='undefined')module.exports={analyzeDocx2};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const KEYS=['minImages','minPages','minSources','justify','twoCols','headfoot','sources','formulas'];
+const DEFAULTS={minImages:3,minPages:2,minSources:3,justify:true,twoCols:true,headfoot:true,sources:true,formulas:false};
+function getOpts(){const o={};for(const k of KEYS){const e=$('o_'+k);o[k]=e.type==='checkbox'?e.checked:Math.max(1,+e.value||1);}return o;}
+function setOpts(o){for(const k of KEYS){const e=$('o_'+k);if(e.type==='checkbox')e.checked=o[k];else e.value=o[k];}}
+// testo dei controlli: t=titolo, how=come si fa in Word
+const SPEC={
+just:{t:'Testo giustificato',how:'Seleziona il testo e premi Ctrl+G.'},
+cols:{t:'Due colonne',how:'Layout → Interruzioni → Continua, poi Layout → Colonne → Due. Anche le fonti restano sulle due colonne.'},
+figs:{t:'Immagini con didascalia',how:'Clic sull\'immagine → Riferimenti → Inserisci didascalia (così il numero lo mette Word).'},
+refs:{t:'Rimandi alle figure',how:'Dove citi la figura: Riferimenti → Riferimento incrociato (o un collegamento alla didascalia): cliccando si arriva alla figura.'},
+look:{t:'Aspetto ordinato',how:'Stesso carattere per tutto il testo e titoletti tutti uguali: usa gli Stili (Home → Stili).'},
+src:{t:'Fonti',how:'In fondo, una parte "Fonti" con elenco puntato e link cliccabili.'},
+hf:{t:'Intestazione e piè di pagina',how:'Inserisci → Intestazione (nome rivista + logo) e Piè di pagina (e-mail + numero di pagina).'},
+len:{t:'Lunghezza',how:'Sviluppa meglio le spiegazioni, con parole tue.'},
+math:{t:'Formule',how:'Inserisci → Equazione (Alt + =): le formule non si scrivono con la tastiera.'}};
+const ORDER=['just','cols','figs','refs','look','src','hf','len','math'];
+// ---------- pagina di esempio
+function renderGuide(){
+  const o=getOpts();
+  const sky='<svg viewBox="0 0 200 70"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7bd9"/><stop offset="1" stop-color="#bfe0ff"/></linearGradient></defs><rect width="200" height="70" fill="url(#sg)"/><circle cx="165" cy="18" r="9" fill="#ffd54a"/><path d="M0 70 L50 42 L90 62 L140 38 L200 70Z" fill="#4f8f5a"/></svg>';
+  const items=[]; let n=0; const B=(k)=>{n++;items.push([n,k]);return '<span class="b">'+n+'</span>';};
+  let p='<div class="paper">';
+  if(o.headfoot) p+='<div class="ph">'+B('hf')+'<div class="logo"></div>Scienza Giovane · la rivista del Campus</div>';
+  p+='<div class="cover">'+B('front')+'<h2>Perché il cielo è blu?</h2><i>La luce del Sole e l\'atmosfera</i><small>Liceo Scientifico · Campus Da Vinci · Umbertide · A.S. 2026/27</small></div>';
+  if(o.twoCols) p+='<div class="brk"><span>interruzione di sezione continua</span></div>';
+  p+='<div class="cols" style="'+(o.twoCols?'':'column-count:1')+'">'+(o.twoCols?B('cols'):'')+(o.justify?B('just'):'')+
+   '<h4>Un cielo che cambia colore '+B('look')+'</h4>Guarda fuori dalla finestra: di giorno il cielo è blu, al tramonto diventa rosso e arancione. Eppure la luce che ci arriva dal Sole è bianca. Come mai? La risposta si chiama <i>diffusione di Rayleigh</i>.'+
+   '<h4>La luce bianca</h4>La luce del Sole contiene tutti i colori dell\'arcobaleno, ognuno con una diversa lunghezza d\'onda: il rosso è lungo (circa 650 nm), il blu è corto (circa 450 nm). Quando entra nell\'atmosfera urta contro le molecole di azoto e ossigeno e viene diffusa in tutte le direzioni (<span class="lnk">Figura 1</span>'+B('refs')+').'+
+   '<div class="fig">'+sky+'<em>Figura 1: il cielo di giorno.</em>'+B('figs')+'</div>'+
+   '<h4>Perché proprio il blu?</h4>Il fisico britannico Lord Rayleigh scoprì che l\'intensità della luce diffusa è inversamente proporzionale alla quarta potenza della lunghezza d\'onda:'+
+   '<div class="eq">I ∝ <span class="fr"><span>1</span><span>λ⁴</span></span>'+(o.formulas?B('math'):'')+'</div>'+
+   'Il blu, che ha la lunghezza d\'onda più corta, viene perciò diffuso circa quattro volte più del rosso: guardando lontano dal Sole vediamo soprattutto luce blu.'+
+   '<h4>E al tramonto?</h4>Quando il Sole è basso sull\'orizzonte la sua luce attraversa uno strato d\'aria molto più spesso. Quasi tutto il blu viene disperso lungo il percorso e a noi arriva soprattutto il rosso: è lo stesso fenomeno, visto da un\'altra strada.'+
+   '<h4>E il colore del mare?</h4>In parte il mare riflette il cielo, ma l\'acqua assorbe di più le lunghezze d\'onda lunghe, il rosso, e lascia passare il blu.'+
+   (o.sources?'<h4>Fonti '+B('src')+'</h4><ul class="sl"><li><a>Rayleigh scattering – Britannica</a></li><li><a>Why is the sky blue? – NASA</a></li><li><a>Diffusione di Rayleigh – Wikipedia</a></li></ul>':'')+
+   '</div>';
+  if(o.headfoot) p+='<div class="pf"><span>nome.cognome@campusdavinci.edu.it</span><span>Pag. 1</span></div>';
+  p+='</div>';
+  const LG={hf:['Intestazione e piè di pagina','Logo e nome rivista in alto, e-mail e numero di pagina in basso (Inserisci → Intestazione).'],front:['Prima pagina','Titolo e sottotitolo al centro (Ctrl+E).'],
+   just:['Testo giustificato','Seleziona il testo e premi Ctrl+G.'],cols:['Due colonne','Layout → Interruzioni → Continua, poi Layout → Colonne → Due. Anche le fonti restano sulle due colonne.'],
+   look:['Aspetto ordinato','Un solo carattere e titoletti tutti uguali (usa gli Stili).'],refs:['Rimando alla figura','Citala nel testo con Riferimenti → Riferimento incrociato.'],
+   figs:['Immagini con didascalia',`Almeno ${o.minImages}, con Riferimenti → Inserisci didascalia.`],math:['Formule','Inserisci → Equazione (Alt + =).'],src:['Fonti',`Alla fine delle colonne, almeno ${o.minSources}, in elenco puntato con link cliccabili.`]};
+  let l='<ul class="legend">'+items.map(([i,k])=>'<li><div class="n">'+i+'</div><div><b>'+esc(LG[k][0])+'</b><span>'+esc(LG[k][1])+'</span></div></li>').join('')+'</ul>';
+  l+='<p class="note">Scrivi almeno <b>'+o.minPages+' pagine</b>, con parole tue: il testo lo scrivi tu.</p>';
+  $('pg').innerHTML='<div class="wrap"><div>'+p+'</div><div class="card">'+'<b>Così deve essere il tuo articolo</b><div class="note">(il testo è solo un esempio)</div>'+l+'</div></div>';
+}
+// ---------- controllo
+let last=null;
+async function handle(file){
+  $('msg').innerHTML='';$('out').innerHTML='';last=null;if(!file)return;
+  if(!/\.docx$/i.test(file.name)){$('msg').innerHTML='<p class="err">Serve un file Word .docx (in Word: File → Salva con nome → Documento Word). '+(/\.pdf$/i.test(file.name)?'Il PDF non permette di controllare le funzioni di Word.':'')+'</p>';return;}
+  try{const z=await JSZip.loadAsync(await file.arrayBuffer());const files={};
+    for(const n of Object.keys(z.files))if(/^word\/(document|styles|numbering|header\d*|footer\d*)\.xml$|^docProps\/app\.xml$/.test(n))files[n]=await z.files[n].async('string');
+    if(!files['word/document.xml'])throw new Error('doc');last={files,name:file.name};run();
+  }catch(e){$('msg').innerHTML='<p class="err">Non riesco ad aprire il file. Controlla che sia un .docx salvato da Word.</p>';console.error(e);}
+}
+function run(){if(!last)return;try{
+  const parse=s=>{const d=new DOMParser().parseFromString(s.replace(/^﻿/,''),'application/xml');if(d.getElementsByTagName('parsererror').length)throw new Error('xml');return d;};
+  render(analyzeDocx2(last.files,parse,getOpts()));}catch(e){$('msg').innerHTML='<p class="err">Errore nell\'analisi del file.</p>';console.error(e);}}
+function render(r){
+  if(r.stats.words<40){$('out').innerHTML='<div class="card"><p class="err">Il file sembra vuoto o quasi: scrivi l\'articolo e riprova!</p></div>';return;}
+  const voto=Math.round(r.tot*2)/2;const st=Math.max(0,Math.min(5,Math.round(voto/2)));
+  const msg=voto>=9.5?'🏆 Fantastico!':voto>=8?'🌟 Molto bene!':voto>=6.5?'👍 Ci sei quasi!':voto>=5?'💪 Bella base, sistemiamo qualcosa!':'🛠️ Si parte da qui: segui i passi!';
+  const g=ORDER.map(id=>r.R.find(x=>x.id===id)).filter(x=>x&&x.w>0);
+  const bad=g.filter(x=>x.score<.85).sort((a,b)=>b.w*(1-b.score)-a.w*(1-a.score));
+  let h='<div class="card hero"><div class="stars">'+'⭐'.repeat(st)+'☆'.repeat(5-st)+'</div><div class="msg">'+msg+'</div><div class="big">'+String(voto).replace('.',',')+'<small> / 10</small></div><div class="note">punteggio di formattazione in Word</div></div>';
+  h+='<div class="card">'+(bad.length?'<b>🎯 Da sistemare (le più importanti per prime)</b>':'<b>🎉 Tutto a posto!</b>')+g.slice().sort((a,b)=>(a.score>=.85)-(b.score>=.85)||b.w*(1-b.score)-a.w*(1-a.score)).map(x=>{const k=x.score>=.85?['✔','ok']:x.score>=.4?['◐','mid']:['✘','ko'];const s=SPEC[x.id];
+    return '<div class="row"><div class="ic '+k[1]+'">'+k[0]+'</div><div><b>'+esc(s.t)+'</b>'+(x.score<.85?'<div class="t">'+esc(x.info)+'</div><div class="how">👉 '+esc(s.how)+'</div>':'')+'</div></div>';}).join('')+'</div>';
+  h+='<p class="note">Sistema, salva il file e ricaricalo: il punteggio sale! Contenuto e originalità li valuta il prof.</p><button class="cta" id="cp">📋 Copia il riepilogo</button> <span id="cpm" class="note"></span>';
+  $('out').innerHTML=h;
+  const txt='Controllo articolo – '+voto+'/10\n'+g.map(x=>(x.score>=.85?'✔':x.score>=.4?'◐':'✘')+' '+SPEC[x.id].t+(x.score<.85?': '+x.info:'')).join('\n');
+  $('cp').onclick=()=>{try{navigator.clipboard.writeText(txt).then(()=>$('cpm').textContent='Copiato!',()=>$('cpm').textContent='Non riesco a copiare.');}catch(e){$('cpm').textContent='Non riesco a copiare.';}};
+}
+setOpts(DEFAULTS);
+KEYS.forEach(k=>$('o_'+k).addEventListener('change',()=>{renderGuide();run();}));
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));$('pg').hidden=b.dataset.t!=='g';$('pc').hidden=b.dataset.t!=='c';});
+const d=$('drop'),fi=$('f');d.onclick=()=>fi.click();fi.onchange=()=>{handle(fi.files[0]);fi.value='';};
+['dragover','dragenter'].forEach(e=>d.addEventListener(e,ev=>{ev.preventDefault();d.classList.add('over');}));
+['dragleave','drop'].forEach(e=>d.addEventListener(e,ev=>{ev.preventDefault();d.classList.remove('over');}));
+d.addEventListener('drop',ev=>handle(ev.dataTransfer.files[0]));
+renderGuide();
+</script></body></html>
